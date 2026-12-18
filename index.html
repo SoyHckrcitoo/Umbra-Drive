@@ -7,7 +7,7 @@
 <style>
   body{margin:0;background:#0b0d12;color:#f2f2f2;font-family:system-ui,sans-serif;
        display:flex;align-items:center;justify-content:center;min-height:100vh}
-  .caja{width:min(520px,90vw);text-align:left}
+  .caja{width:min(520px,90vw);text-align:left;padding:24px 0}
   h1{font-size:42px;letter-spacing:6px;margin:0}
   h1 span{color:#f60}
   p{color:#bbb;line-height:1.5}
@@ -16,6 +16,17 @@
   .estado{color:#888;font-size:14px}
   button{background:#f60;color:#fff;border:0;padding:10px 18px;border-radius:6px;
          font-size:16px;cursor:pointer;display:none}
+  .descargas{margin-top:28px;border-top:1px solid #22262f;padding-top:18px}
+  .descargas h2{font-size:15px;font-weight:600;margin:0 0 4px;color:#f2f2f2}
+  .descargas p{font-size:14px;margin:0 0 12px;color:#999}
+  .descargas .fila{display:flex;flex-wrap:wrap;gap:8px}
+  .descargas a.dl{display:inline-block;background:#151922;border:1px solid #2a2f3a;
+       color:#f2f2f2;text-decoration:none;padding:9px 14px;border-radius:6px;font-size:15px}
+  .descargas a.dl:hover{border-color:#f60;color:#fff}
+  .descargas a.dl small{color:#888;font-size:12px;margin-left:6px}
+  .descargas .todas{margin:12px 0 0;font-size:14px}
+  .descargas .todas a{color:#f60;text-decoration:none}
+  .descargas .todas a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -25,12 +36,41 @@
   <div class="barra"><i id="relleno"></i></div>
   <div class="estado" id="estado">Preparando…</div>
   <p><button id="reintentar" onclick="location.reload()">Reintentar</button></p>
+  <div class="descargas">
+    <h2>El juego completo, para tu ordenador</h2>
+    <p>Esto que carga es la demo. Descarga el juego entero para tu sistema:</p>
+    <div class="fila">
+      <a class="dl" href="https://github.com/SoyHckrcitoo/Umbra-Drive/releases/download/v1.0.0/UMBRA-Drive-Windows.zip">Descargar para Windows<small>87 MB</small></a>
+      <a class="dl" href="https://github.com/SoyHckrcitoo/Umbra-Drive/releases/download/v1.0.0/UMBRA-Drive-Linux.zip">Descargar para Linux<small>237 MB</small></a>
+      <a class="dl" href="https://github.com/SoyHckrcitoo/Umbra-Drive/releases/download/v1.0.0/UMBRA-Drive-Apple.zip">Descargar para Apple<small>222 MB</small></a>
+    </div>
+    <p class="todas"><a href="https://github.com/SoyHckrcitoo/Umbra-Drive/releases/tag/v1.0.0">Todas las descargas en GitHub</a></p>
+  </div>
 </div>
 <script>
 (async () => {
   const files = ["payload-v3-1.txt", "payload-v3-2.txt"];
   const relleno = document.getElementById('relleno');
   const estado = document.getElementById('estado');
+  // Enlaces de descarga integrados en la portada de la demo ya cargada, para
+  // que sigan a mano cuando la pantalla de carga desaparece.
+  const enlace = (href, texto, tam) =>
+    '<a style="display:inline-block;border:1px solid rgba(245,243,238,.25);' +
+    'color:#f5f3ee;text-decoration:none;padding:9px 14px;border-radius:999px;' +
+    'font-size:14px;font-weight:600" href="' + href + '">' + texto +
+    ' <span style="color:rgba(245,243,238,.55);font-size:12px;font-weight:400">' + tam + '</span></a>';
+  const descargasDemo =
+    '<div style="margin-top:24px">' +
+    '<div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;' +
+    'color:rgba(245,243,238,.55);margin-bottom:10px">El juego completo, para tu ordenador</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">' +
+    enlace('https://github.com/SoyHckrcitoo/Umbra-Drive/releases/download/v1.0.0/UMBRA-Drive-Windows.zip', 'Descargar para Windows', '87 MB') +
+    enlace('https://github.com/SoyHckrcitoo/Umbra-Drive/releases/download/v1.0.0/UMBRA-Drive-Linux.zip', 'Descargar para Linux', '237 MB') +
+    enlace('https://github.com/SoyHckrcitoo/Umbra-Drive/releases/download/v1.0.0/UMBRA-Drive-Apple.zip', 'Descargar para Apple', '222 MB') +
+    '</div>' +
+    '<div style="margin-top:12px;font-size:14px">' +
+    '<a style="color:#ff6a2b;text-decoration:none" href="https://github.com/SoyHckrcitoo/Umbra-Drive/releases/tag/v1.0.0">Todas las descargas en GitHub</a>' +
+    '</div></div>';
   try {
     if (!('DecompressionStream' in window)) throw new Error('tu navegador es demasiado antiguo para abrir el juego; actualízalo y vuelve a intentarlo');
     let b64 = '';
@@ -47,7 +87,14 @@
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const html = await new Response(stream).text();
+    let html = await new Response(stream).text();
+    const marca = '<div class="ud-by">Hecho por SoyHckrcitoo</div>';
+    if (html.includes(marca)) {
+      html = html.replace(marca, marca + descargasDemo);
+    } else {
+      const cierre = html.lastIndexOf('</body>');
+      if (cierre !== -1) html = html.slice(0, cierre) + descargasDemo + html.slice(cierre);
+    }
     relleno.style.width = '100%';
     document.open();
     document.write(html);
