@@ -12,13 +12,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p trabajo && cd trabajo
-          gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern "UMBRA-Drive-Linux.AppImage" --pattern "UMBRA-Drive-Linux.tar.gz" --pattern "UMBRA-Drive-Mac-x64.zip" --pattern "UMBRA-Drive-Mac-arm64.zip" --pattern "UMBRA-Drive-CREDITOS-modelos.txt"
+          gh release download v1.4 --repo "$GITHUB_REPOSITORY" --pattern "UMBRA-Drive-Linux.AppImage" --pattern "UMBRA-Drive-Linux.tar.gz" --pattern "UMBRA-Drive-Mac-x64.zip" --pattern "UMBRA-Drive-Mac-arm64.zip" --pattern "UMBRA-Drive-CREDITOS-modelos.txt"
           ls -la
       - name: Crear ZIP Linux y Apple
         run: |
           cd trabajo
-          printf '%s\n' "UMBRA Drive v1.3 para Linux" "" "AppImage: dale permiso de ejecucion (chmod +x UMBRA-Drive-Linux.AppImage) y abrelo. Si pide FUSE, instala libfuse2 o usa el tar.gz portable." "F11 pantalla completa. La partida se guarda sola." "Demo web: https://umbra-drive-tmym.onrender.com/" > LEEME-Linux.txt
-          printf '%s\n' "UMBRA Drive v1.3 para Apple" "" "Mac Intel: UMBRA-Drive-Mac-x64.zip. Mac Apple Silicon (M1/M2/M3): UMBRA-Drive-Mac-arm64.zip." "Descomprime el de tu Mac y arrastra UMBRA Drive a Aplicaciones. Primera vez: clic derecho en la app, Abrir, Abrir (sin firmar)." "F11 pantalla completa. La partida se guarda sola." "Demo web: https://umbra-drive-tmym.onrender.com/" > LEEME-Apple.txt
+          printf '%s\n' "UMBRA Drive v1.4 para Linux" "" "AppImage: dale permiso de ejecucion (chmod +x UMBRA-Drive-Linux.AppImage) y abrelo." "tar.gz: descomprimelo, dale permiso de ejecucion al binario y abrelo." > LEEME-Linux.txt
+          printf '%s\n' "UMBRA Drive v1.4 para Apple" "" "Mac Intel: UMBRA-Drive-Mac-x64.zip. Mac Apple Silicon (M1/M2/M3): UMBRA-Drive-Mac-arm64.zip." "Descomprime el tuyo y abre la app con clic derecho > Abrir (no esta firmada)." > LEEME-Apple.txt
           zip -0 UMBRA-Drive-Linux.zip UMBRA-Drive-Linux.AppImage UMBRA-Drive-Linux.tar.gz UMBRA-Drive-CREDITOS-modelos.txt
           zip -j UMBRA-Drive-Linux.zip LEEME-Linux.txt
           zip -0 UMBRA-Drive-Apple.zip UMBRA-Drive-Mac-x64.zip UMBRA-Drive-Mac-arm64.zip UMBRA-Drive-CREDITOS-modelos.txt
@@ -29,4 +29,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd trabajo
-          gh release upload v1.3 UMBRA-Drive-Linux.zip UMBRA-Drive-Apple.zip --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload v1.4 UMBRA-Drive-Linux.zip UMBRA-Drive-Apple.zip --repo "$GITHUB_REPOSITORY" --clobber
