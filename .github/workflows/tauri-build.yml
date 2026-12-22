@@ -17,15 +17,19 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             nombre: Mac-arm64
-          - os: macos-13
+            bundles: app,dmg
+          - os: macos-latest
             target: x86_64-apple-darwin
             nombre: Mac-x64
+            bundles: app,dmg
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             nombre: Windows
+            bundles: nsis
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             nombre: Linux
+            bundles: deb
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +39,7 @@ jobs:
         shell: bash
         run: |
           gh release download v1.5 --repo "$GITHUB_REPOSITORY" --pattern "UMBRA-Drive-Tauri-codigo.zip" --pattern "UMBRA-Drive-COMPLETO-150-COCHES.html"
-          unzip -q UMBRA-Drive-Tauri-codigo.zip
+          python -m zipfile -e UMBRA-Drive-Tauri-codigo.zip .
           mkdir -p tauri-juego/frontend
           cp UMBRA-Drive-COMPLETO-150-COCHES.html tauri-juego/frontend/index.html
       - name: Dependencias Linux
@@ -50,7 +54,7 @@ jobs:
         run: cargo install tauri-cli --version "^2" --locked
       - name: Compilar sin firmar
         working-directory: tauri-juego/src-tauri
-        run: cargo tauri build --target ${{ matrix.target }}
+        run: cargo tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - name: Recoger bundles
         shell: bash
         run: |
