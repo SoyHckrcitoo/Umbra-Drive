@@ -58,13 +58,13 @@ jobs:
       - name: Recoger bundles
         shell: bash
         run: |
-          mkdir -p salida
+          mkdir -p "$GITHUB_WORKSPACE/salida"
           find tauri-juego/src-tauri/target/${{ matrix.target }}/release/bundle -type f \( -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' -o -name '*.AppImage' -o -name '*.deb' \) -exec cp {} salida/ \; || true
           if [ -d "tauri-juego/src-tauri/target/${{ matrix.target }}/release/bundle/macos/UMBRA Drive.app" ]; then
             cd "tauri-juego/src-tauri/target/${{ matrix.target }}/release/bundle/macos"
             zip -r "$GITHUB_WORKSPACE/salida/UMBRA-Drive-Tauri-${{ matrix.nombre }}.zip" "UMBRA Drive.app"
           fi
-          ls -la salida
+          ls -la "$GITHUB_WORKSPACE/salida"
       - uses: actions/upload-artifact@v4
         with:
           name: umbra-tauri-${{ matrix.nombre }}
